@@ -1,0 +1,81 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4">Todas las respuestas registradas</h2>
+
+  <!-- Filtros -->
+  <form method="get" class="mb-4">
+    <div class="row g-2">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar por texto...">
+      </div>
+      <div class="col-md-2">
+        <select name="user" class="form-select">
+          <option value="">Todos los usuarios</option>
+          {% for u in users %}
+            <option value="{{ u.id }}" {% if user_filter == u.id|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="survey" class="form-select">
+          <option value="">Todas las encuestas</option>
+          {% for s in surveys %}
+            <option value="{{ s.id }}" {% if survey_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="date" name="date" value="{{ date_filter }}" class="form-control">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        <a href="{% url 'home_admin' %}" class="btn btn-secondary w-100">Volver</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Tarjetas de respuestas -->
+  {% for response in page_obj %}
+    <div class="card mb-3 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">{{ response.question.text }}</h5>
+        <p><strong>Respuesta:</strong> {{ response.selected_answer.text }}</p>
+        <p class="text-muted mb-1">
+          <strong>Usuario:</strong> {{ response.user.username }} |
+          <strong>Encuesta:</strong>
+          {% if response.survey %}
+            {{ response.survey.name }}
+          {% else %}
+            {{ response.survey_name }}
+          {% endif %} |
+          <strong>Fecha:</strong> {{ response.creation_date|date:"Y-m-d H:i" }}
+        </p>
+      </div>
+    </div>
+  {% empty %}
+    <div class="alert alert-warning">No se encontraron respuestas.</div>
+  {% endfor %}
+
+  <!-- Paginación -->
+  <nav>
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}{% if user_filter %}user={{ user_filter }}&{% endif %}{% if survey_filter %}survey={{ survey_filter }}&{% endif %}{% if date_filter %}date={{ date_filter }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+        </li>
+      {% endif %}
+      <li class="page-item disabled">
+        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      </li>
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}{% if user_filter %}user={{ user_filter }}&{% endif %}{% if survey_filter %}survey={{ survey_filter }}&{% endif %}{% if date_filter %}date={{ date_filter }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>
+{% endblock %}

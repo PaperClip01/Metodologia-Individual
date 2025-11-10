@@ -1,0 +1,49 @@
+{% load static %}
+
+<div class="col-12">
+  <div class="card mb-4 bg-white border border-light shadow-sm transition position-relative" style="cursor: pointer;">
+
+    <!-- Overlay clicable -->
+    <a href="{% url 'view_gallery' gallery.id %}" style="position: absolute; inset: 0; z-index: 2;"></a>
+
+    <div class="card-body position-relative" style="z-index: 3; pointer-events: none;">
+      <div class="row align-items-center">
+
+        <!-- Imagen + datos -->
+        <div class="col-md-9 d-flex align-items-start gap-3">
+          {% if gallery.picture %}
+            <img src="{{ gallery.picture.url }}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% else %}
+            <img src="{% static 'default_gallery.png' %}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% endif %}
+          <div>
+            <h5 class="mb-1 text-dark">
+              {{ gallery.name }}
+            </h5>
+            <p class="mb-1 text-muted small">
+              {% if gallery.description %}
+                {{ gallery.description }}
+              {% else %}
+                <em class="text-muted">Sin descripción</em>
+              {% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-1">
+              <span class="badge bg-light text-dark">Creada: {{ gallery.creation_date|date:"d/m/Y H:i" }}</span>
+              <span class="badge bg-dark">Arquetipos: {{ gallery.archetype_count }}/21</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón Borrar protegido por backend -->
+        <div class="col-md-3 d-flex justify-content-end" style="pointer-events: auto;">
+          <form method="POST" action="{% url 'delete_gallery' gallery.id %}"
+                onsubmit="return confirm('¿Estás seguro de que deseas borrar esta galería?\n\nEsta acción no se puede deshacer.\n\n⚠️ Si esta galería está asignada a encuestas, el sistema bloqueará el borrado automáticamente.')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Borrar</button>
+          </form>
+        </div>  
+      </div>
+    </div>
+  </div>
+</div>
+

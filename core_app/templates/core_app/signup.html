@@ -1,0 +1,54 @@
+{% extends 'core_app/base.html' %}
+
+{% block content %}
+  <div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="card shadow rounded" style="width: 26rem;">
+      <div class="card-body">
+        <h4 class="card-title text-center mb-4">Registrarse</h4>
+
+        {% if form.errors %}
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {% for field in form %}
+              {% for error in field.errors %}
+                <strong>{{ error }}</strong><br>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <strong>{{ error }}</strong><br>
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label for="username" class="form-label">Nombre</label>
+            <input type="text" name="username" id="username" class="form-control rounded" placeholder="Ingrese nombre de usuario" value="{{ form.username.value|default_if_none:'' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" name="email" id="email" class="form-control rounded" placeholder="usuario@gmail.com" value="{{ form.email.value|default_if_none:'' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="password1" class="form-label">Contraseña</label>
+            <input type="password" name="password1" id="password1" class="form-control rounded" placeholder="Ingrese su contraseña">
+          </div>
+
+          <div class="mb-4">
+            <label for="password2" class="form-label">Confirmar contraseña</label>
+            <input type="password" name="password2" id="password2" class="form-control rounded" placeholder="Confirme su contraseña">
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">Registrarse</button>
+            <a href="{% url 'landing_page' %}" class="btn btn-secondary">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

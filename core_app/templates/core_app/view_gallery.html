@@ -1,0 +1,158 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .archetype-card {
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 1rem;
+    color: #333;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .archetype-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 16px rgba(0,0,0,0.2);
+  }
+
+  .archetype-link {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .archetype-img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    background-color: #ffffff;
+  }
+
+  .archetype-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .archetype-card .btn,
+  .archetype-card form {
+    position: relative;
+    z-index: 1;
+  }
+</style>
+
+<div class="container mt-5">
+
+  <!-- Tarjeta de la galería -->
+  <div class="card mb-4 shadow">
+    <div class="card-body">
+      <div class="row align-items-center">
+
+        <!-- Imagen + datos -->
+        <div class="col-md-8 d-flex align-items-start gap-3">
+          {% if gallery.picture %}
+            <img src="{{ gallery.picture.url }}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% else %}
+            <img src="{% static 'default_gallery.png' %}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% endif %}
+          <div>
+            <h5 class="mb-1">
+              {{ gallery.name }}
+              {% if gallery.current %}
+                <span class="badge bg-secondary ms-2">Actual</span>
+              {% endif %}
+            </h5>
+            <p class="mb-1 text-muted">
+              {% if gallery.description %}
+                {{ gallery.description }}
+              {% else %}
+                <em class="text-muted">Descripción pendiente</em>
+              {% endif %}
+            </p>
+            <span class="badge bg-secondary">Creada: {{ gallery.creation_date|date:"d/m/Y H:i" }}</span>
+          </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="col-md-4">
+          <div class="d-grid gap-3" style="display: grid; grid-template-columns: repeat(2, 1fr); min-height: 38px;">
+            <a href="{% url 'modify_gallery' id=gallery.id %}" class="btn btn-sm btn-outline-primary w-100 h-100 d-flex align-items-center justify-content-center">Editar</a>
+            {% if gallery.current %}
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                <button type="button" class="btn btn-sm btn-outline-danger w-100 h-100" onclick="alert('No se puede borrar una galería seleccionada como actual.')">Borrar</button>
+              </div>
+            {% else %}
+              <form method="POST" action="{% url 'delete_gallery' gallery.id %}" class="w-100 h-100" onsubmit="return confirm('¿Estás seguro de que deseas borrar esta galería? Esta acción no se puede deshacer.')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger w-100 h-100 d-flex align-items-center justify-content-center">Borrar</button>
+              </form>
+            {% endif %}
+            <a href="{% url 'add_archetype' id=gallery.id %}" class="btn btn-sm btn-outline-success w-100 h-100 d-flex align-items-center justify-content-center">Agregar Arquetipo</a>
+            <a href="{% url 'view_galleries' %}" class="btn btn-sm btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center">Ir a Galerías</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de arquetipos -->
+  <h5 class="mb-3">Arquetipos <span class="badge bg-dark">{{ archetypes|length }} / 21</span></h5>
+
+  {% if archetypes %}
+    <div class="row row-cols-1 row-cols-md-4 g-3 mb-3">
+      {% for archetype in archetypes %}
+        <div class="col">
+          <div class="archetype-card text-center">
+            <a href="{% url 'view_archetype' archetype.id %}" class="archetype-link"></a>
+
+            {% if archetype.picture %}
+              <img src="{{ archetype.picture.url }}" alt="{{ archetype.name }}" class="archetype-img">
+            {% else %}
+              <img src="{% static 'default_archetype.png' %}" alt="{{ archetype.name }}" class="archetype-img">
+            {% endif %}
+
+            <div class="archetype-content">
+              <div>
+                <h6 class="mb-1">{{ archetype.name }}</h6>
+                <p class="small" style="color: #555;">
+                  {% if archetype.description %}
+                    {{ archetype.description }}
+                  {% else %}
+                    <em style="color: #999;">Sin descripción</em>
+                  {% endif %}
+                </p>
+              </div>
+              <span class="badge bg-secondary mt-2">Valor: {{ archetype.value }}</span>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-grid gap-2 mt-3" style="width: 100%; grid-template-columns: repeat(2, 1fr); min-height: 38px;">
+              <a href="{% url 'modify_archetype' id=archetype.id %}" class="btn btn-sm btn-outline-dark w-100 h-100 d-flex align-items-center justify-content-center">Editar</a>
+              <form method="POST" action="{% url 'delete_archetype' id=archetype.id %}" class="w-100 h-100" onsubmit="return confirm('¿Estás seguro de que deseas borrar este arquetipo? Esta acción no se puede deshacer.')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger w-100 h-100 d-flex align-items-center justify-content-center">Borrar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-warning">Esta galería no tiene arquetipos registrados.</div>
+  {% endif %}
+
+</div>
+{% endblock %}

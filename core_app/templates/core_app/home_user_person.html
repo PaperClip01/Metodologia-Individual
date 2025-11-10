@@ -1,0 +1,71 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Encabezado -->
+  <div class="text-center mb-5">
+    <h1 class="display-6 fw-bold text-dark">Bienvenido a Arkhé</h1>
+    <p class="fs-6 text-secondary fst-italic">Explorá tu perfil y descubrí encuestas simbólicas.</p>
+  </div>
+
+  <!-- Tarjetas de navegación -->
+  <div class="row row-cols-1 row-cols-md-2 g-4 justify-content-center">
+
+    <!-- Ver Perfil -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #4a4e50;">
+        <div class="card-body py-4 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-3">
+            <img src="{% static 'default_profile2.png' %}" alt="Ícono de perfil" class="icon-img">
+          </div>
+          <h5 class="card-title mb-3">Mi Perfil</h5>
+          <a href="{% url 'user_profile' %}" class="btn btn-sm btn-outline-light w-75">Ver datos y desbloqueados</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seleccionar Encuesta -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #4a4e50;">
+        <div class="card-body py-4 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-3">
+            <img src="{% static 'survey_icon.png' %}" alt="Ícono de encuestas" class="icon-img">
+          </div>
+          <h5 class="card-title mb-3">Encuestas Disponibles</h5>
+          <a href="{% url 'select_survey' %}" class="btn btn-sm btn-outline-light w-75">Tomar una encuesta</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Estilos para animación e íconos -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+  .icon-circle {
+    background-color: white;
+    border-radius: 50%;
+    padding: 12px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  }
+  .icon-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+</style>
+{% endblock %}

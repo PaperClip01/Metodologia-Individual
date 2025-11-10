@@ -1,0 +1,62 @@
+{% extends 'core_app/base.html' %}
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Barra de búsqueda -->
+  <form method="GET" class="input-group mb-4">
+    <input type="text" name="query" class="form-control" placeholder="Buscar surveys..." value="{{ query }}">
+    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    {% if query %}
+      <a href="{% url 'select_survey' %}" class="btn btn-outline-secondary">Cancelar</a>
+    {% endif %}
+  </form>
+
+  <!-- Lista de surveys válidas -->
+  <h4 class="text-dark mt-4 mb-3">Encuestas disponibles</h4>
+  {% if surveys %}
+    <div class="row row-cols-1 g-3">
+      {% for survey in surveys %}
+        <div class="card transition shadow-sm">
+          <div class="card-body">
+            <div class="row">
+              <!-- Columna de contenido -->
+              <div class="col-md-9">
+                <h5 class="mb-1">{{ survey.name }}</h5>
+                <p class="mb-1 text-muted">
+                  {% if survey.description %}
+                    {{ survey.description }}
+                  {% else %}
+                    <em class="text-muted">Sin descripción</em>
+                  {% endif %}
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                </div>
+              </div>
+
+              <!-- Columna del botón -->
+              <div class="col-md-3 d-flex align-items-center justify-content-end">
+                <a href="{% url 'take_survey' survey.id %}" class="btn btn-outline-success">Tomar Encuesta</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center mt-5">
+      <p class="fs-5 text-danger">No hay encuestas disponibles que cumplan los requisitos.</p>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Estilos para animación -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+</style>
+{% endblock %}

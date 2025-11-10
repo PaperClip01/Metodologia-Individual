@@ -1,0 +1,49 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card text-white" style="background-color: #5a5d5f;">
+        <div class="card-body">
+          <h4 class="card-title text-center mb-4">Modificar galería</h4>
+
+          {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endif %}
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Name -->
+            <div class="mb-3">
+              <label class="form-label text-white">Nombre *</label>
+              <input type="text" name="name" class="form-control" value="{{ gallery.name }}" required>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+              <label class="form-label text-white">Descripción</label>
+              <textarea name="description" class="form-control" rows="3">{{ gallery.description }}</textarea>
+            </div>
+
+            <!-- Picture -->
+            <div class="mb-3">
+              <label class="form-label text-white">Imagen</label>
+              <input type="file" name="picture" class="form-control">
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-between mt-4">
+              <a href="{% url 'view_gallery' gallery.id %}" class="btn btn-outline-light">Cancelar</a>
+              <button type="submit" class="btn btn-success">Guardar cambios</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

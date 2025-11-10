@@ -1,0 +1,141 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <h4 class="mb-4">Asignar galería a: <strong>{{ survey.name }}</strong></h4>
+
+  <!-- Mensajes -->
+  {% if messages %}
+    <div class="mb-4">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Barra de búsqueda + volver -->
+  <form method="GET" class="input-group mb-4">
+    <input type="text" name="query" class="form-control" placeholder="Buscar galerías por nombre..." value="{{ query }}">
+    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    {% if query %}
+      <a href="{% url 'assign_gallery' survey.id %}" class="btn btn-outline-secondary">Cancelar</a>
+    {% endif %}
+    <a href="{% url 'view_survey' survey.id %}" class="btn btn-outline-dark">Volver a la encuesta</a>
+  </form>
+
+  {% if survey.gallery_used %}
+    <h5 class="text-dark mb-3">Galería actual</h5>
+    <div class="card mb-4 transition position-relative text-white" style="background-color: #5a5d5f; cursor: pointer;">
+      <a href="{% url 'view_gallery' survey.gallery_used.id %}" style="position: absolute; inset: 0; z-index: 2;"></a>
+      <div class="card-body position-relative" style="z-index: 3; pointer-events: none;">
+        <div class="row align-items-center">
+          <div class="col-md-8 d-flex align-items-start gap-3">
+            {% if survey.gallery_used.picture %}
+              <img src="{{ survey.gallery_used.picture.url }}" alt="Galería actual" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+            {% else %}
+              <img src="{% static 'default_gallery.png' %}" alt="Imagen por defecto" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+            {% endif %}
+            <div>
+              <h5 class="mb-1 text-white">
+                {{ survey.gallery_used.name }}
+                <span class="badge bg-light text-dark ms-2">Actual</span>
+              </h5>
+              <p class="mb-1 text-white small">
+                {% if survey.gallery_used.description %}
+                  {{ survey.gallery_used.description }}
+                {% else %}
+                  <em class="text-light">Sin descripción</em>
+                {% endif %}
+              </p>
+              <span class="badge bg-secondary">Creada: {{ survey.gallery_used.creation_date|date:"d/m/Y H:i" }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if galleries %}
+    <div class="row row-cols-1 g-3">
+      {% for gallery in galleries %}
+        <div class="col">
+          <div class="card transition position-relative text-dark" style="background-color: #ffffff; border: 1px solid #ced4da; cursor: pointer;">
+            <!-- Enlace invisible sobre toda la tarjeta -->
+            <a href="{% url 'view_gallery' gallery.id %}" style="position: absolute; inset: 0; z-index: 2;"></a>
+
+            <div class="card-body position-relative" style="z-index: 3; pointer-events: none;">
+              <div class="row align-items-center">
+                <div class="col-md-9 d-flex align-items-start gap-3">
+                  {% if gallery.picture %}
+                    <img src="{{ gallery.picture.url }}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                  {% else %}
+                    <img src="{% static 'default_gallery.png' %}" alt="Imagen por defecto" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                  {% endif %}
+                  <div>
+                    <h5 class="mb-1">{{ gallery.name }}</h5>
+                    <p class="mb-1 text-muted small">
+                      {% if gallery.description %}
+                        {{ gallery.description }}
+                      {% else %}
+                        <em>Sin descripción</em>
+                      {% endif %}
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                      <span class="badge bg-secondary">Creada: {{ gallery.creation_date|date:"d/m/Y H:i" }}</span>
+                      <span class="badge {% if gallery.archetypes.count < 21 %}bg-warning text-dark{% else %}bg-dark{% endif %}">
+                        Arquetipos: {{ gallery.archetypes.count }}/21
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botón asignar fuera del overlay -->
+            <div class="position-absolute top-0 end-0 m-3" style="z-index: 4;">
+              {% if gallery.archetypes.count < 21 %}
+                <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                        title="Esta galería no puede ser asignada porque tiene solo {{ gallery.archetypes.count }} arquetipos.">
+                  Incompleta
+                </button>
+              {% else %}
+                <form method="POST">
+                  {% csrf_token %}
+                  <button type="submit" name="gallery_id" value="{{ gallery.id }}"
+                          class="btn btn-sm {% if survey.gallery_used.id == gallery.id %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if survey.gallery_used.id == gallery.id %}
+                      Seleccionada
+                    {% else %}
+                      Asignar
+                    {% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-warning text-center mt-5">
+      No hay galerías disponibles para asignar.
+    </div>
+  {% endif %}
+</div>
+
+<!-- Estilos para animación -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+</style>
+{% endblock %}

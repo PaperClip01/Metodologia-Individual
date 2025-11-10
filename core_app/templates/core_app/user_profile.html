@@ -1,0 +1,45 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Tarjeta del usuario -->
+  <div class="card mb-4 shadow">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        {% if request.user.profile_picture %}
+          <img src="{{ request.user.profile_picture.url }}" class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+        {% else %}
+          <img src="{% static 'default_profile.png' %}" class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+        {% endif %}
+        <div>
+          <h5 class="mb-0">{{ request.user.username }}</h5>
+          <small class="text-muted">{{ request.user.email }}</small><br>
+          <small class="text-muted">Registrado el {{ request.user.date_joined|date:"d/m/Y" }}</small>
+        </div>
+      </div>
+      <div class="d-flex flex-column gap-2 text-end">
+        <a href="{% url 'change_email' %}" class="btn btn-sm btn-outline-primary">Cambiar Email</a>
+        <a href="{% url 'change_profilepicture' %}" class="btn btn-sm btn-outline-secondary">Cambiar Foto de perfil</a>
+        <a href="{% url 'change_password' %}" class="btn btn-sm btn-outline-dark">Cambiar Contraseña</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <ul class="nav nav-tabs mb-3" id="profileTabs">
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#my_galleries">Mis Galerías</a>
+    </li>
+  </ul>
+
+  <!-- Contenido de pestañas -->
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="my_galleries">
+      {% include 'core_app/view_user_galleries.html' with galleries=galleries %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

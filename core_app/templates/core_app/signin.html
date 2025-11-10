@@ -1,0 +1,41 @@
+{% extends 'core_app/base.html' %}
+
+{% block content %}
+  <div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="card shadow rounded" style="width: 24rem;">
+      <div class="card-body">
+        <h4 class="card-title text-center mb-4">Iniciar sesión</h4>
+
+        {% if error_message %}
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ error_message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endif %}
+        {% if blocked_message %}
+          <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            {{ blocked_message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input type="email" name="email" id="email" class="form-control rounded" placeholder="usuario@gmail.com">
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" name="password" id="password" class="form-control rounded" placeholder="********">
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+            <a href="{% url 'landing_page' %}" class="btn btn-secondary">Cancelar</a>
+            <a href="{% url 'signup' %}" class="btn btn-outline-dark">Registrarse</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

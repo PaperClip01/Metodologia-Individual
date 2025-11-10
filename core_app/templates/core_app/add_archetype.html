@@ -1,0 +1,69 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card text-white" style="background-color: #5a5d5f;">
+        <div class="card-body">
+          <h4 class="card-title text-center mb-4">Agregar Arquetipo a "{{ gallery.name }}"</h4>
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Nombre -->
+            <div class="mb-3">
+              <label class="form-label text-white">Nombre *</label>
+              <input type="text" name="name" class="form-control"
+                     value="{{ name|default:'' }}" required>
+            </div>
+
+            <!-- Descripción -->
+            <div class="mb-3">
+              <label class="form-label text-white">Descripción</label>
+              <textarea name="description" class="form-control" rows="3">{{ description|default:'' }}</textarea>
+            </div>
+
+            <!-- Imagen -->
+            <div class="mb-3">
+              <label class="form-label text-white">Imagen *</label>
+              <input type="file" name="picture" class="form-control" required>
+            </div>
+
+            <!-- Valor -->
+            <div class="mb-3">
+              <label class="form-label text-white">Valor *</label>
+              <div class="btn-group w-100 overflow-auto" role="group">
+                {% for i in value_range %}
+                  {% if i in taken_values %}
+                    <input type="radio" class="btn-check" disabled>
+                    <label class="btn btn-sm btn-outline-secondary disabled text-muted">{{ i }}</label>
+                  {% else %}
+                    <input type="radio" class="btn-check" name="value" id="value{{ i }}" value="{{ i }}"
+                           {% if selected_value|stringformat:"s" == i|stringformat:"s" %}checked{% endif %}>
+                    <label class="btn btn-sm btn-outline-light {% if selected_value|stringformat:"s" == i|stringformat:"s" %}active{% endif %}" for="value{{ i }}">{{ i }}</label>
+                  {% endif %}
+                {% endfor %}
+              </div>
+
+              {% if error %}
+                <div class="alert alert-danger bg-light border border-danger mt-3 mb-0 py-2 px-3 rounded">
+                  <span style="color: #7a1f1f;">{{ error }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-between mt-4">
+              <a href="{% url 'view_gallery' gallery.id %}" class="btn btn-outline-light">Cancelar</a>
+              <button type="submit" class="btn btn-success">Crear Arquetipo</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

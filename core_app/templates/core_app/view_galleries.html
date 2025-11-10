@@ -1,0 +1,104 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Barra de búsqueda -->
+  <form method="GET" action="{% url 'view_galleries' %}" class="input-group mb-4">
+    <input type="text" name="query" class="form-control" placeholder="Buscar por nombre de galería o arquetipo..." value="{{ query }}">
+    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    {% if query %}
+      <a href="{% url 'view_galleries' %}" class="btn btn-outline-secondary">Cancelar</a>
+    {% endif %}
+    <a href="{% url 'add_gallery' %}" class="btn btn-outline-success">Agregar Galería</a>
+  </form>
+
+  {% if query %}
+    <!-- Resultados de búsqueda -->
+    <div id="searchResults">
+      <h5 class="mb-3 text-dark">Resultados de búsqueda para "{{ query }}":</h5>
+
+      {% if galleries %}
+        <h4 class="text-dark mt-4 mb-2">Galerías</h4>
+        <div class="row row-cols-1 g-3">
+          {% for gallery in galleries %}
+            {% include 'core_app/gallery_card.html' with gallery=gallery %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if archetypes %}
+        <h4 class="text-dark mt-4 mb-2">Arquetipos</h4>
+        <div class="row row-cols-1 row-cols-md-4 g-3">
+          {% for archetype in archetypes %}
+            <div class="col">
+              <div class="card text-white transition" style="background-color: #5a5d5f;">
+                {% if archetype.picture %}
+                  <img src="{{ archetype.picture.url }}" class="card-img-top img-fluid">
+                {% endif %}
+                <div class="card-body p-2">
+                  <h6 class="card-title text-white small">{{ archetype.name }}</h6>
+                  <p class="card-text text-white small">{{ archetype.description }}</p>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if not galleries and not archetypes %}
+        <p class="text-danger mt-3">No se han encontrado coincidencias con "{{ query }}"</p>
+      {% endif %}
+    </div>
+
+  {% else %}
+    <!-- Lista de galerías -->
+    <h4 class="text-dark mt-4 mb-3">Galerías</h4>
+    {% if page_obj.paginator.count == 0 %}
+      <div class="text-center mt-5">
+        <p class="fs-5 text-danger">No existen galerías, ¿Desea crear una?</p>
+        <a href="{% url 'add_gallery' %}" class="btn btn-outline-success">Crear Galería</a>
+      </div>
+    {% else %}
+      <div class="row row-cols-1 g-3">
+        {% for gallery in page_obj %}
+          {% include 'core_app/gallery_card.html' with gallery=gallery %}
+        {% endfor %}
+      </div>
+
+      <!-- Paginación -->
+      <div class="mt-4 d-flex justify-content-center">
+        <nav>
+          <ul class="pagination">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<!-- Estilos para animación -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+</style>
+{% endblock %}

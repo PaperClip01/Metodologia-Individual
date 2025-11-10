@@ -1,0 +1,101 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .archetype-card {
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 1rem;
+    color: #333;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .archetype-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 16px rgba(0,0,0,0.2);
+  }
+
+  .archetype-img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    background-color: #ffffff;
+  }
+</style>
+
+<div class="container mt-5">
+
+  <!-- Tarjeta de la galería -->
+  <div class="card mb-4 shadow">
+    <div class="card-body">
+      <div class="row align-items-center">
+
+        <!-- Imagen + datos -->
+        <div class="col-md-8 d-flex align-items-start gap-3">
+          {% if gallery.picture %}
+            <img src="{{ gallery.picture.url }}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% else %}
+            <img src="{% static 'default_gallery.png' %}" alt="Galería" class="rounded" style="width: 80px; height: 80px; object-fit: cover;">
+          {% endif %}
+          <div>
+            <h5 class="mb-1">{{ gallery.name }}</h5>
+            <p class="mb-1 text-muted">
+              {% if gallery.description %}
+                {{ gallery.description }}
+              {% else %}
+                <em class="text-muted">Descripción pendiente</em>
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        <!-- Botón volver -->
+        <div class="col-md-4 d-flex justify-content-end">
+          <a href="{% url 'user_profile' %}" class="btn btn-sm btn-outline-secondary">Volver a perfil</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de arquetipos desbloqueados -->
+  <h5 class="mb-3">Arquetipos desbloqueados <span class="badge bg-dark">{{ archetypes|length }} / 21</span></h5>
+
+  {% if archetypes %}
+    <div class="row row-cols-1 row-cols-md-4 g-3 mb-3">
+      {% for archetype in archetypes %}
+        <div class="col">
+          <a href="{% url 'view_archetype' archetype.id %}" class="archetype-card text-center">
+            {% if archetype.picture %}
+              <img src="{{ archetype.picture.url }}" alt="{{ archetype.name }}" class="archetype-img">
+            {% else %}
+              <img src="{% static 'default_archetype.png' %}" alt="{{ archetype.name }}" class="archetype-img">
+            {% endif %}
+            <h6 class="mb-1">{{ archetype.name }}</h6>
+            <p class="small" style="color: #555;">
+              {% if archetype.description %}
+                {{ archetype.description }}
+              {% else %}
+                <em style="color: #999;">Sin descripción</em>
+              {% endif %}
+            </p>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-warning">No has desbloqueado ningún arquetipo en esta galería.</div>
+  {% endif %}
+
+</div>
+{% endblock %}

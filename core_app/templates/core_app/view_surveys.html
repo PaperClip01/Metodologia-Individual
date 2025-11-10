@@ -1,0 +1,74 @@
+{% extends 'core_app/base.html' %}
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Barra de búsqueda y creación -->
+  <form method="GET" class="input-group mb-4">
+    <input type="text" name="query" class="form-control" placeholder="Buscar surveys..." value="{{ query }}">
+    <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    {% if query %}
+      <a href="{% url 'view_surveys' %}" class="btn btn-outline-secondary">Cancelar</a>
+    {% endif %}
+    <a href="{% url 'add_survey' %}" class="btn btn-outline-success">Crear Survey</a>
+  </form>
+
+  <!-- Lista de surveys -->
+  <h4 class="text-dark mt-4 mb-3">Surveys</h4>
+  {% if surveys %}
+    <div class="row row-cols-1 g-3">
+      {% for survey in surveys %}
+        <div class="card transition shadow-sm position-relative">
+          <!-- Enlace invisible que cubre toda la tarjeta excepto los botones -->
+          <a href="{% url 'view_survey' survey.id %}" class="stretched-link text-decoration-none text-dark"></a>
+
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="mb-1">{{ survey.name }}</h5>
+                <p class="mb-1 text-muted">
+                  {% if survey.description %}
+                    {{ survey.description }}
+                  {% else %}
+                    <em class="text-muted">Sin descripción</em>
+                  {% endif %}
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="badge bg-secondary">Creada: {{ survey.creation_date|date:"d/m/Y H:i" }}</span>
+                  <span class="badge bg-dark">Preguntas: {{ survey.questions.count }}/21</span>
+                  {% if survey.questions.count < 7 %}
+                    <span class="badge bg-danger">Deshabilitada – Faltan preguntas (mínimo 7)</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Boton Borrar -->
+              <div class="d-flex flex-column align-items-end gap-2 z-1">
+                <form method="POST" action="{% url 'delete_survey' survey.id %}" onsubmit="return confirm('¿Eliminar esta survey?')" class="w-100">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm w-100 btn-outline-danger">Borrar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center mt-5">
+      <p class="fs-5 text-danger">No existen surveys, ¿Desea crear una?</p>
+      <a href="{% url 'add_survey' %}" class="btn btn-outline-success">Crear Survey</a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Estilos para animación -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+</style>
+{% endblock %}

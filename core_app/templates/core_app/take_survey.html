@@ -1,0 +1,61 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Tarjeta de la survey -->
+  <div class="card mb-4 shadow">
+    <div class="card-body d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <img src="{% static 'survey_icon.png' %}" class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;">
+        <div>
+          <h5 class="mb-0">{{ survey.name }}</h5>
+          <small class="text-muted">{{ survey.description|default:"Sin descripción" }}</small><br>
+          <small class="text-muted">Preguntas activas: {{ questions|length }}</small>
+        </div>
+      </div>
+      <div>
+        {% if request.user.is_superuser %}
+          <a href="{% url 'home_admin' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+        {% else %}
+          <a href="{% url 'home_user_person' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{% url 'submit_survey' survey.id %}">
+    {% csrf_token %}
+
+    {% for question in questions %}
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">{{ question.text }}</h6>
+          <div class="d-grid gap-2">
+            {% for answer in question.answers.all %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio"
+                       name="question_{{ question.id }}"
+                       id="answer_{{ answer.id }}"
+                       value="{{ answer.id }}" required>
+                <label class="form-check-label" for="answer_{{ answer.id }}">
+                  {{ answer.text }}
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="d-flex justify-content-end mt-4">
+      <button type="submit" class="btn btn-primary">Enviar respuestas</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

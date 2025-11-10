@@ -1,0 +1,85 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .result-card {
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 1.2rem;
+    max-width: 420px;
+    margin: auto;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+    color: #333;
+  }
+
+  .result-header {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #444;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .archetype-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 0.8rem;
+    background-color: #ffffff;
+  }
+
+  .archetype-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .archetype-description {
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 0.6rem;
+    color: #666;
+  }
+
+  .gallery-info {
+    font-size: 0.85rem;
+    text-align: center;
+    color: #999;
+    margin-bottom: 1rem;
+  }
+
+  .btn-panel {
+    display: block;
+    margin: auto;
+    margin-top: 0.5rem;
+    width: fit-content;
+  }
+</style>
+
+<div class="container mt-5">
+  {% if error %}
+    <div class="alert alert-warning">{{ error }}</div>
+  {% else %}
+    <div class="card result-card">
+      <div class="result-header">Arquetipo</div>
+
+      {% if archetype.picture %}
+        <img src="{{ archetype.picture.url }}" alt="Arquetipo" class="archetype-img">
+      {% else %}
+        <img src="{% static 'archetype_icon.png' %}" alt="Arquetipo" class="archetype-img">
+      {% endif %}
+
+      <div class="archetype-name">{{ archetype.name }}</div>
+      <div class="archetype-description">{{ archetype.description|default:"Sin descripción" }}</div>
+      <div class="gallery-info">Galería de origen: <strong>{{ gallery.name }}</strong></div>
+
+      <a href="{{ request.META.HTTP_REFERER|default:'#' }}" class="btn btn-outline-secondary btn-panel">Volver</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

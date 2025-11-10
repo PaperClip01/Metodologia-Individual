@@ -1,0 +1,106 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .result-card {
+    background-color: #5a5d5f;
+    border-radius: 12px;
+    padding: 1.2rem;
+    max-width: 420px;
+    margin: auto;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.4);
+    color: #f1f1f1;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .result-header {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #d4af37;
+    text-align: center;
+    margin-bottom: 1rem;
+    animation: pulse 1.5s infinite;
+  }
+
+  .archetype-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+    margin-bottom: 0.8rem;
+    animation: zoomIn 0.8s ease-out;
+  }
+
+  .archetype-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .archetype-description {
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 0.6rem;
+    color: #dcdcdc;
+  }
+
+  .gallery-info {
+    font-size: 0.85rem;
+    text-align: center;
+    color: #b0b0b0;
+    margin-bottom: 1rem;
+  }
+
+  .btn-panel {
+    display: block;
+    margin: auto;
+    margin-top: 0.5rem;
+    width: fit-content;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes zoomIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+
+<div class="container mt-5">
+  {% if error %}
+    <div class="alert alert-warning">{{ error }}</div>
+  {% else %}
+    <div class="card result-card">
+      <div class="result-header">Arquetipo desbloqueado</div>
+
+      {% if archetype.picture %}
+        <img src="{{ archetype.picture.url }}" alt="Arquetipo" class="archetype-img">
+      {% else %}
+        <img src="{% static 'archetype_icon.png' %}" alt="Arquetipo" class="archetype-img">
+      {% endif %}
+
+      <div class="archetype-name">{{ archetype.name }}</div>
+      <div class="archetype-description">{{ archetype.description|default:"Sin descripción" }}</div>
+      <div class="gallery-info">Galería de origen: <strong>{{ gallery.name }}</strong></div>
+
+      {% if request.user.is_superuser %}
+        <a href="{% url 'home_admin' %}" class="btn btn-outline-light btn-panel">Volver a inicio</a>
+      {% else %}
+        <a href="{% url 'home_user_person' %}" class="btn btn-outline-light btn-panel">Volver a inicio</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

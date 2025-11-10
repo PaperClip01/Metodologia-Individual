@@ -1,0 +1,110 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Encabezado -->
+  <div class="text-center mb-5">
+    <h1 class="display-6 fw-bold text-dark">Panel de Administración</h1>
+    <p class="fs-6 text-secondary fst-italic">Gestioná el contenido y los usuarios de Arkhé.</p>
+  </div>
+
+  <!-- Tarjetas de administración -->
+  <div class="row row-cols-1 row-cols-md-5 g-3 justify-content-center">
+
+    <!-- Manage Galleries -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #5a5d5f;">
+        <div class="card-body py-3 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-2">
+            <img src="{% static 'gallery_icon.png' %}" alt="Ícono de galerías" class="icon-img">
+          </div>
+          <h6 class="card-title mb-2">Manage Galleries</h6>
+          <a href="{% url 'view_galleries' %}" class="btn btn-sm btn-outline-light w-75">Ver galerías</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Surveys -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #5a5d5f;">
+        <div class="card-body py-3 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-2">
+            <img src="{% static 'survey_icon.png' %}" alt="Ícono de encuestas" class="icon-img">
+          </div>
+          <h6 class="card-title mb-2">Manage Surveys</h6>
+          <a href="{% url 'view_surveys' %}" class="btn btn-sm btn-outline-light w-75">Ver encuestas</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Responses -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #5a5d5f;">
+        <div class="card-body py-3 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-2">
+            <img src="{% static 'responses_icon.png' %}" alt="Ícono de respuestas" class="icon-img">
+          </div>
+          <h6 class="card-title mb-2">View Responses</h6>
+          <a href="{% url 'view_surveyresponses' %}" class="btn btn-sm btn-outline-light w-75">Ver respuestas</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Profile -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #5a5d5f;">
+        <div class="card-body py-3 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-2">
+            <img src="{% static 'default_profile2.png' %}" alt="Ícono de perfil" class="icon-img">
+          </div>
+          <h6 class="card-title mb-2">Manage Profile</h6>
+          <a href="{% url 'user_profile' %}" class="btn btn-sm btn-outline-light w-75">Editar perfil</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Accounts -->
+    <div class="col">
+      <div class="card text-white text-center h-100 transition" style="background-color: #5a5d5f;">
+        <div class="card-body py-3 d-flex flex-column justify-content-center align-items-center">
+          <div class="icon-circle mb-2">
+            <img src="{% static 'accounts_icon.png' %}" alt="Ícono de cuentas" class="icon-img">
+          </div>
+          <h6 class="card-title mb-2">Manage Accounts</h6>
+          <a href="http://127.0.0.1:8000/admin/" class="btn btn-sm btn-outline-light w-75">Ir al panel admin</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Estilos para animación e íconos -->
+<style>
+  .transition {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .transition:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  }
+  .icon-circle {
+    background-color: white;
+    border-radius: 50%;
+    padding: 12px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  }
+  .icon-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+</style>
+{% endblock %}

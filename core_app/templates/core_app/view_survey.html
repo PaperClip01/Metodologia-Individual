@@ -1,0 +1,163 @@
+{% extends 'core_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Tarjeta principal de la Survey -->
+  <div class="card mb-4 shadow">
+    <div class="card-body">
+      <div class="row align-items-center">
+
+        <!-- Datos de la survey -->
+        <div class="col-md-8">
+          <h5 class="mb-1">{{ survey.name }}</h5>
+          <p class="mb-1 text-muted">
+            {% if survey.description %}
+              {{ survey.description }}
+            {% else %}
+              <em class="text-muted">Sin descripción</em>
+            {% endif %}
+          </p>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="badge bg-secondary">Creada: {{ survey.creation_date|date:"d/m/Y H:i" }}</span>
+            <span class="badge bg-dark">Preguntas: {{ questions|length }}/21</span>
+          </div>
+        </div>
+
+        <!-- Botones apilados -->
+        <div class="col-md-4">
+          <div class="d-grid gap-3" style="display: grid; grid-template-columns: 1fr; min-height: 38px;">
+
+            {% if can_take_survey %}
+              <a href="{% url 'take_survey' survey.id %}" class="btn btn-sm btn-outline-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                Tomar Survey
+              </a>
+            {% else %}
+              <button type="button" class="btn btn-sm btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center" disabled>
+                Survey incompleta (mínimo 7 preguntas y todas con respuestas)
+              </button>
+            {% endif %}
+            <a href="{% url 'modify_survey' survey.id %}" class="btn btn-sm w-100 btn-outline-primary">Editar</a>
+            <a href="{% url 'assign_gallery' survey.id %}" class="btn btn-sm w-100 btn-outline-primary">Asignar Galería</a>
+
+            <!-- Borrar -->
+            <form method="POST" action="{% url 'delete_survey' survey.id %}" class="w-100 h-100"
+                  onsubmit="return confirm('¿Estás seguro de que deseas borrar esta survey?.')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger w-100 h-100 d-flex align-items-center justify-content-center">
+                Borrar Survey
+              </button>
+            </form>
+
+            <a href="{% url 'view_surveys' %}" class="btn btn-sm btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center">
+              Volver
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado de galería asignada -->
+  {% if survey.gallery_used %}
+    <div class="alert alert-info d-flex justify-content-between align-items-center">
+      <div>
+        <strong>Galería asignada:</strong> {{ survey.gallery_used.name }}
+      </div>
+      <a href="{% url 'view_gallery' survey.gallery_used.id %}" class="btn btn-sm btn-outline-primary">Ver galería</a>
+    </div>
+  {% else %}
+    <div class="alert alert-warning">
+      Esta encuesta no tiene ninguna galería asignada. <a href="{% url 'assign_gallery' survey.id %}">Asignar ahora</a>.
+    </div>
+  {% endif %}
+
+  <!-- Alertas globales -->
+  {% if request.GET.max_questions %}
+    <div class="alert alert-warning">Esta survey ya tiene 21 preguntas. No se pueden agregar más.</div>
+  {% endif %}
+  {% if request.GET.error_question %}
+    <div class="alert alert-danger">La pregunta no puede estar vacía.</div>
+  {% endif %}
+  {% if request.GET.error_answer %}
+    <div class="alert alert-danger">La respuesta debe tener texto y un puntaje válido entre -3 y 3.</div>
+  {% endif %}
+
+  <!-- Formulario para agregar pregunta -->
+  {% if questions|length < 21 %}
+    <div class="mt-4">
+      <h5>Agregar nueva pregunta</h5>
+      <form method="POST" action="{% url 'add_question' survey.id %}">
+        {% csrf_token %}
+        <div class="input-group mb-3">
+          <input type="text" name="text" class="form-control" placeholder="Texto de la pregunta" required>
+          <button type="submit" class="btn btn-outline-success">Agregar</button>
+        </div>
+      </form>
+    </div>
+  {% else %}
+    <div class="alert alert-warning mt-4">Esta survey ya tiene 21 preguntas. No se pueden agregar más.</div>
+  {% endif %}
+
+  <!-- Lista de preguntas y respuestas -->
+  <h5 class="mt-4">Preguntas existentes</h5>
+  {% for question in questions %}
+    <div class="card mb-3" id="question-{{ question.id }}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">{{ question.text }}</h6>
+          <div class="d-flex gap-2">
+            <a href="{% url 'modify_question' question.id %}" class="btn btn-sm btn-outline-primary w-100">Modificar</a>
+            <form method="POST" action="{% url 'delete_question' question.id %}" class="w-100">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger w-100"
+                      onclick="return confirm('¿Eliminar esta pregunta y todas sus respuestas?')">Borrar</button>
+            </form>
+          </div>
+        </div>
+
+        <ul class="list-group mt-2 mb-3">
+          {% for answer in question.answers.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ answer.text }}</span>
+              <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-dark">{{ answer.points }} pts</span>
+                <a href="{% url 'modify_answer' answer.id %}" class="btn btn-sm btn-outline-primary w-100">Modificar</a>
+                <form method="POST" action="{% url 'delete_answer' answer.id %}" class="w-100">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger w-100"
+                          onclick="return confirm('¿Eliminar esta respuesta?')">Borrar</button>
+                </form>
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item">Sin respuestas aún.</li>
+          {% endfor %}
+        </ul>
+
+        <!-- Formulario para agregar respuesta -->
+        {% if question.answers.count < 5 %}
+          <form method="POST" action="{% url 'add_answer' question.id %}">
+            {% csrf_token %}
+            <div class="row g-2">
+              <div class="col-md-8">
+                <input type="text" name="text" class="form-control" placeholder="Texto de la respuesta" required>
+              </div>
+              <div class="col-md-2">
+                <input type="number" name="points" class="form-control" placeholder="Puntos (-3 a 3)" required min="-3" max="3">
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Agregar</button>
+              </div>
+            </div>
+          </form>
+        {% else %}
+          <div class="alert alert-warning">Esta pregunta ya tiene 5 respuestas. No se pueden agregar más.</div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

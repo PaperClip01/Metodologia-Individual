@@ -1,0 +1,37 @@
+{% extends 'core_app/base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-4">Modificar Respuesta</h5>
+
+          {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endif %}
+
+          <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Texto de la respuesta *</label>
+              <input type="text" name="text" class="form-control" value="{{ answer.text }}" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Puntos *</label>
+              <input type="number" name="points" class="form-control" value="{{ answer.points }}" required>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+              <a href="{% url 'view_survey' answer.question.survey.id %}" class="btn btn-outline-secondary">Cancelar</a>
+              <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

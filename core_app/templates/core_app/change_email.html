@@ -1,0 +1,38 @@
+{% extends 'core_app/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="card shadow rounded" style="width: 26rem;">
+    <div class="card-body">
+      <h4 class="card-title text-center mb-4">Cambiar Email</h4>
+
+      <!-- Email actual -->
+      <p class="text-center mb-3">Email actual: <strong>{{ request.user.email }}</strong></p>
+
+      <!-- Formulario -->
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="new_email" class="form-label">Nuevo Email</label>
+          <input type="email" name="new_email" id="new_email" class="form-control rounded" placeholder="usuario@gmail.com" required>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label">Contraseña</label>
+          <input type="password" name="password" id="password" class="form-control rounded" placeholder="Contraseña" required>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary">Cambiar</button>
+          <a href="{% url 'user_profile' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+
+      <!-- Pop-ups -->
+      {% if error_message %}
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+          {{ error_message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
